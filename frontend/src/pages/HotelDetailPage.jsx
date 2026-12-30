@@ -1,10 +1,11 @@
 import { Link, useParams } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import Layout from '../components/Layout.jsx';
-import sampleHotels from '../data/sampleHotels.js';
+import { selectHotelById } from '../store/hotelSlice.js';
 
 function HotelDetailPage() {
   const { id } = useParams();
-  const hotel = sampleHotels.find((item) => String(item.id) === String(id));
+  const hotel = useSelector((state) => selectHotelById(state, id));
 
   return (
     <Layout showSearch={false}>

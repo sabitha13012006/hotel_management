@@ -9,8 +9,8 @@ This file tracks completed and verified modules.
 | 1 | Project setup | Completed (tests passed & confirmed) | Committed |
 | 2 | List page UI | Completed (tests passed & confirmed) | Committed |
 | 3 | Add/Edit form | Completed (tests passed & confirmed) | Committed |
-| 4 | Redux Toolkit | In progress | — |
-| 5 | PostgreSQL | Not started | — |
+| 4 | Redux Toolkit | Completed (tests passed & confirmed) | Committed |
+| 5 | PostgreSQL | In progress | — |
 | 6 | REST APIs | Not started | — |
 | 7 | Image upload | Not started | — |
 | 8 | Integration | Not started | — |
@@ -38,3 +38,9 @@ This file tracks completed and verified modules.
 - Added pure validation rules in `frontend/src/utils/hotelValidation.js` (required fields, JPG/PNG/WEBP by MIME + extension, max 2 MB, title max 255, latitude -90 to 90, longitude -180 to 180, price > 0).
 - Added live image preview with `URL.createObjectURL` cleanup; edit mode pre-fills fields and keeps the existing image optional.
 - Verified with Node unit tests, `npm run build`, and headless Chrome checks on `/add` and `/edit/1`.
+
+### Module 4: Redux Toolkit
+- Installed `@reduxjs/toolkit` and `react-redux`.
+- Created `frontend/src/store/store.js` and `frontend/src/store/hotelSlice.js` (`addHotel`, `updateHotel`, `deleteHotel`, selectors).
+- Wrapped `<App />` with `<Provider store={store}>` and updated all pages to use `useSelector` and `useDispatch`.
+- Verified Add, Edit, and Delete update the list immediately without a page reload in headless Chrome CDP test (plus `npm run build`).

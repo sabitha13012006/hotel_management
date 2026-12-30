@@ -1,13 +1,17 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
 import Layout from '../components/Layout.jsx';
 import HotelCard from '../components/HotelCard.jsx';
 import Pagination from '../components/Pagination.jsx';
-import sampleHotels from '../data/sampleHotels.js';
+import { deleteHotel, selectAllHotels } from '../store/hotelSlice.js';
 
 const ITEMS_PER_PAGE = 5;
 
 function HotelListPage() {
+  const dispatch = useDispatch();
+  const hotels = useSelector(selectAllHotels);
+
   const [searchQuery, setSearchQuery] = useState('');
   const [minPriceInput, setMinPriceInput] = useState('');
   const [maxPriceInput, setMaxPriceInput] = useState('');
@@ -23,19 +27,19 @@ function HotelListPage() {
       ? SLIDER_MAX
       : Math.min(SLIDER_MAX, Math.max(0, Number(maxPriceInput)));
 
-  // Filter temporary sample hotels in memory (will move to Redux + API in later modules)
+  // Filter hotels from Redux store in memory (API filtering comes in Module 8)
   const filteredHotels = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     const min = appliedMinPrice === '' ? null : Number(appliedMinPrice);
     const max = appliedMaxPrice === '' ? null : Number(appliedMaxPrice);
 
-    return sampleHotels.filter((hotel) => {
+    return hotels.filter((hotel) => {
       const matchesTitle = query === '' || hotel.title.toLowerCase().includes(query);
       const matchesMin = min === null || Number.isNaN(min) || hotel.price >= min;
       const matchesMax = max === null || Number.isNaN(max) || hotel.price <= max;
       return matchesTitle && matchesMin && matchesMax;
     });
-  }, [searchQuery, appliedMinPrice, appliedMaxPrice]);
+  }, [hotels, searchQuery, appliedMinPrice, appliedMaxPrice]);
 
   const totalPages = Math.max(1, Math.ceil(filteredHotels.length / ITEMS_PER_PAGE));
   const safePage = Math.min(currentPage, totalPages);
@@ -67,7 +71,8 @@ function HotelListPage() {
   };
 
   const handleDeleteClick = (hotel) => {
-    setNotice(`Delete for "${hotel.title}" will be connected to Redux in Module 4.`);
+    dispatch(deleteHotel(hotel.id));
+    setNotice(`Deleted "${hotel.title}" from the list. (Reloading resets sample data until Module 8.)`);
   };
 
   const hasActiveFilters =

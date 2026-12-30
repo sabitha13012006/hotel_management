@@ -1,13 +1,38 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
 import Layout from '../components/Layout.jsx';
 import HotelForm from '../components/HotelForm.jsx';
+import { addHotel } from '../store/hotelSlice.js';
+import { fileToDataUrl } from '../utils/fileToDataUrl.js';
 
 function AddHotelPage() {
-  const [savedInfo, setSavedInfo] = useState(null);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const [error, setError] = useState('');
 
-  const handleAddSubmit = (formData) => {
-    setSavedInfo(formData);
+  const handleAddSubmit = async (formData) => {
+    try {
+      setError('');
+      const image = formData.imageFile
+        ? await fileToDataUrl(formData.imageFile)
+        : '';
+
+      dispatch(
+        addHotel({
+          title: formData.title,
+          description: formData.description,
+          latitude: formData.latitude,
+          longitude: formData.longitude,
+          price: formData.price,
+          image,
+        })
+      );
+
+      navigate('/');
+    } catch (err) {
+      setError(err.message || 'Failed to add hotel.');
+    }
   };
 
   return (
@@ -24,15 +49,7 @@ function AddHotelPage() {
       </section>
 
       <main className="container page-content">
-        {savedInfo && (
-          <div className="form-alert form-alert-success" role="status">
-            <strong>Validation passed!</strong> &ldquo;{savedInfo.title}&rdquo; (${savedInfo.price.toFixed(2)}) is ready to submit.
-            <br />
-            <span>Note: Saving to Redux comes in Module 4, and saving to PostgreSQL comes in Module 8.</span>
-          </div>
-        )}
-
-        <HotelForm mode="add" onSubmit={handleAddSubmit} />
+        <HotelForm mode="add" onSubmit={handleAddSubmit} serverError={error} />
       </main>
     </Layout>
   );
