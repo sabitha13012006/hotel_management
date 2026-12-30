@@ -8,8 +8,8 @@ This file tracks completed and verified modules.
 | --- | --- | --- | --- |
 | 1 | Project setup | Completed (tests passed & confirmed) | Committed |
 | 2 | List page UI | Completed (tests passed & confirmed) | Committed |
-| 3 | Add/Edit form | In progress | — |
-| 4 | Redux Toolkit | Not started | — |
+| 3 | Add/Edit form | Completed (tests passed & confirmed) | Committed |
+| 4 | Redux Toolkit | In progress | — |
 | 5 | PostgreSQL | Not started | — |
 | 6 | REST APIs | Not started | — |
 | 7 | Image upload | Not started | — |
@@ -32,3 +32,9 @@ This file tracks completed and verified modules.
 - Built MDB-style responsive UI matching page 3 of the PDF (`Layout`, `HotelCard`, `Pagination`, `HotelListPage`, plus placeholder pages for Add, Edit, Detail, and 404).
 - Added collapsible Price accordion with synced range slider, horizontal cards with stretched-link navigation and independent `EDIT`/`Delete` buttons, flat numbered pagination, and multi-column blue footer.
 - Verified production build, all 4 routes, desktop (`1280px`), exact `375px` mobile (no horizontal overflow), and `alt` text on all images.
+
+### Module 3: Add/Edit form
+- Built one reusable `HotelForm` component for both Add (`/add`) and Edit (`/edit/:id`) modes.
+- Added pure validation rules in `frontend/src/utils/hotelValidation.js` (required fields, JPG/PNG/WEBP by MIME + extension, max 2 MB, title max 255, latitude -90 to 90, longitude -180 to 180, price > 0).
+- Added live image preview with `URL.createObjectURL` cleanup; edit mode pre-fills fields and keeps the existing image optional.
+- Verified with Node unit tests, `npm run build`, and headless Chrome checks on `/add` and `/edit/1`.

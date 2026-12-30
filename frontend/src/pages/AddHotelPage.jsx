@@ -1,7 +1,15 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Layout from '../components/Layout.jsx';
+import HotelForm from '../components/HotelForm.jsx';
 
 function AddHotelPage() {
+  const [savedInfo, setSavedInfo] = useState(null);
+
+  const handleAddSubmit = (formData) => {
+    setSavedInfo(formData);
+  };
+
   return (
     <Layout showSearch={false}>
       <section className="page-banner">
@@ -16,13 +24,15 @@ function AddHotelPage() {
       </section>
 
       <main className="container page-content">
-        <div className="placeholder-card">
-          <h2>Add Hotel Form</h2>
-          <p>The reusable Add/Edit HotelForm component will be built in Module 3.</p>
-          <Link to="/" className="btn btn-outline-primary">
-            &larr; Back to Hotels
-          </Link>
-        </div>
+        {savedInfo && (
+          <div className="form-alert form-alert-success" role="status">
+            <strong>Validation passed!</strong> &ldquo;{savedInfo.title}&rdquo; (${savedInfo.price.toFixed(2)}) is ready to submit.
+            <br />
+            <span>Note: Saving to Redux comes in Module 4, and saving to PostgreSQL comes in Module 8.</span>
+          </div>
+        )}
+
+        <HotelForm mode="add" onSubmit={handleAddSubmit} />
       </main>
     </Layout>
   );
