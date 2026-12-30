@@ -1,6 +1,8 @@
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
+const hotelRoutes = require('./routes/hotelRoutes');
+const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 
 // Load environment variables from backend/.env if the file exists
 dotenv.config();
@@ -21,6 +23,13 @@ app.get('/api/health', (req, res) => {
     timestamp: new Date().toISOString(),
   });
 });
+
+// Hotel CRUD API routes
+app.use('/api/hotels', hotelRoutes);
+
+// 404 & error handling middleware
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 app.listen(PORT, () => {
   console.log(`Backend server running at http://localhost:${PORT}`);

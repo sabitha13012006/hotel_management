@@ -11,8 +11,8 @@ This file tracks completed and verified modules.
 | 3 | Add/Edit form | Completed (tests passed & confirmed) | Committed |
 | 4 | Redux Toolkit | Completed (tests passed & confirmed) | Committed |
 | 5 | PostgreSQL | Completed (tests passed & confirmed) | Committed |
-| 6 | REST APIs | In progress | — |
-| 7 | Image upload | Not started | — |
+| 6 | REST APIs | Completed (tests passed & confirmed) | Committed |
+| 7 | Image upload | In progress | — |
 | 8 | Integration | Not started | — |
 | 9 | Remaining features | Not started | — |
 | 10 | Final delivery | Not started | — |
@@ -50,3 +50,8 @@ This file tracks completed and verified modules.
 - Created `backend/sql/schema.sql`, `backend/config/db.js`, and `backend/sql/setup.js`.
 - Verified connection to existing `hotel_management` database (PostgreSQL 18), all 8 columns (`NOT NULL`), and empty table (`0` rows).
 - Confirmed `backend/.env` is ignored by Git and never committed.
+
+### Module 6: REST APIs
+- Built all 5 REST endpoints (`GET /api/hotels`, `GET /api/hotels/:id`, `POST /api/hotels`, `PUT /api/hotels/:id`, `DELETE /api/hotels/:id`) using native parameterized SQL (`$1`, `$2`, ...).
+- Added validation middleware (`validateHotel.js`), centralized error/404 handling (`errorHandler.js`), partial case-insensitive title search (`ILIKE`), price range filtering, `offset`/`limit` pagination, and `total` count (newest first).
+- Verified all status codes (`200`, `201`, `400`, `404`) via automated tests and Postman; cleaned up test records afterwards (`0` rows).
