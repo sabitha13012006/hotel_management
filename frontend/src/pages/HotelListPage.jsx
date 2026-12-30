@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { useDispatch, useSelector } from 'react-redux';
 import Layout from '../components/Layout.jsx';
 import HotelCard from '../components/HotelCard.jsx';
 import Pagination from '../components/Pagination.jsx';
+import ConfirmModal from '../components/ConfirmModal.jsx';
+import SuccessPopup from '../components/SuccessPopup.jsx';
 import {
   fetchHotels,
   removeHotel,
@@ -15,21 +18,44 @@ const SLIDER_MAX = 500;
 
 function HotelListPage() {
   const dispatch = useDispatch();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { items: hotels, total, loading, error, deletingId } = useSelector(selectHotelsState);
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [minPriceInput, setMinPriceInput] = useState('');
-  const [maxPriceInput, setMaxPriceInput] = useState('');
-  const [appliedMinPrice, setAppliedMinPrice] = useState('');
-  const [appliedMaxPrice, setAppliedMaxPrice] = useState('');
+  const searchQuery = searchParams.get('title') || '';
+  const appliedMinPrice = searchParams.get('minPrice') || '';
+  const appliedMaxPrice = searchParams.get('maxPrice') || '';
+  const parsedPage = Number(searchParams.get('page'));
+  const currentPage = Number.isInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
+
+  const [minPriceInput, setMinPriceInput] = useState(appliedMinPrice);
+  const [maxPriceInput, setMaxPriceInput] = useState(appliedMaxPrice);
   const [priceOpen, setPriceOpen] = useState(true);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [notice, setNotice] = useState(null); // { type: 'success' | 'error', text: string }
+  const [deleteError, setDeleteError] = useState('');
+  const [hotelToDelete, setHotelToDelete] = useState(null);
+  const [deletedHotelTitle, setDeletedHotelTitle] = useState('');
+
+  // Keep price input boxes synced when navigating back/forward or clearing filters
+  useEffect(() => {
+    setMinPriceInput(appliedMinPrice);
+    setMaxPriceInput(appliedMaxPrice);
+  }, [appliedMinPrice, appliedMaxPrice]);
 
   const sliderValue =
     maxPriceInput === '' || Number.isNaN(Number(maxPriceInput))
       ? SLIDER_MAX
       : Math.min(SLIDER_MAX, Math.max(0, Number(maxPriceInput)));
+
+  const updateParams = useCallback(
+    (next) => {
+      const params = new URLSearchParams();
+      if (next.title) params.set('title', next.title);
+      if (next.minPrice !== '') params.set('minPrice', next.minPrice);
+      if (next.maxPrice !== '') params.set('maxPrice', next.maxPrice);
+      if (next.page && next.page > 1) params.set('page', String(next.page));
+      setSearchParams(params);
+    },
+    [setSearchParams]
+  );
 
   const loadHotels = useCallback(
     (page = currentPage) => {
@@ -53,57 +79,94 @@ function HotelListPage() {
   const totalPages = Math.max(1, Math.ceil(total / ITEMS_PER_PAGE));
 
   const handleSearchSubmit = (query) => {
-    setSearchQuery(query);
-    setCurrentPage(1);
-    setNotice(null);
+    setDeleteError('');
+    updateParams({
+      title: query,
+      minPrice: appliedMinPrice,
+      maxPrice: appliedMaxPrice,
+      page: 1,
+    });
   };
 
   const handleApplyPrice = (e) => {
     e.preventDefault();
-    setAppliedMinPrice(minPriceInput.trim());
-    setAppliedMaxPrice(maxPriceInput.trim());
-    setCurrentPage(1);
-    setNotice(null);
+    setDeleteError('');
+    updateParams({
+      title: searchQuery,
+      minPrice: minPriceInput.trim(),
+      maxPrice: maxPriceInput.trim(),
+      page: 1,
+    });
   };
 
   const handleClearFilters = () => {
-    setSearchQuery('');
+    setDeleteError('');
     setMinPriceInput('');
     setMaxPriceInput('');
-    setAppliedMinPrice('');
-    setAppliedMaxPrice('');
-    setCurrentPage(1);
-    setNotice(null);
+    setSearchParams(new URLSearchParams());
   };
 
-  const handleDeleteClick = async (hotel) => {
-    setNotice(null);
-    try {
-      await dispatch(removeHotel(hotel.id)).unwrap();
-      setNotice({
-        type: 'success',
-        text: `Deleted "${hotel.title}" successfully.`,
-      });
+  const handlePageChange = (page) => {
+    setDeleteError('');
+    updateParams({
+      title: searchQuery,
+      minPrice: appliedMinPrice,
+      maxPrice: appliedMaxPrice,
+      page,
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
-      // If we deleted the only hotel on a page > 1, step back one page
+  const handleDeleteClick = (hotel) => {
+    setDeleteError('');
+    setHotelToDelete(hotel);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!hotelToDelete) return;
+
+    const target = hotelToDelete;
+    setDeleteError('');
+
+    try {
+      await dispatch(removeHotel(target.id)).unwrap();
+      setHotelToDelete(null);
+      // Show visible success popup ONLY after the API confirms deletion
+      setDeletedHotelTitle(target.title);
+
       if (hotels.length === 1 && currentPage > 1) {
-        setCurrentPage((prev) => prev - 1);
+        updateParams({
+          title: searchQuery,
+          minPrice: appliedMinPrice,
+          maxPrice: appliedMaxPrice,
+          page: currentPage - 1,
+        });
       } else {
         loadHotels(currentPage);
       }
     } catch (errMessage) {
-      setNotice({
-        type: 'error',
-        text: typeof errMessage === 'string' ? errMessage : 'Failed to delete hotel.',
-      });
+      setHotelToDelete(null);
+      setDeleteError(typeof errMessage === 'string' ? errMessage : 'Failed to delete hotel.');
     }
   };
 
   const hasActiveFilters =
     searchQuery !== '' || appliedMinPrice !== '' || appliedMaxPrice !== '';
 
+  const pageTitle = searchQuery
+    ? `Search: ${searchQuery} | HotelStay`
+    : 'Hotels | HotelStay';
+  const pageDescription = searchQuery
+    ? `Browse hotels matching "${searchQuery}" with prices, descriptions, and interactive map locations.`
+    : 'Browse, search by title, filter by price range, and manage hotel listings with interactive map locations.';
+
   return (
     <Layout searchQuery={searchQuery} onSearchSubmit={handleSearchSubmit}>
+      <Helmet>
+        <title>{pageTitle}</title>
+        <meta name="description" content={pageDescription} />
+      </Helmet>
+
       <section className="page-banner">
         <div className="container">
           <h1 className="page-banner-title">Hotels</h1>
@@ -213,17 +276,14 @@ function HotelListPage() {
             </p>
           </div>
 
-          {notice && (
-            <div
-              className={`inline-notice ${notice.type === 'error' ? 'is-error' : 'is-success'}`}
-              role={notice.type === 'error' ? 'alert' : 'status'}
-            >
-              <span>{notice.text}</span>
+          {deleteError && (
+            <div className="inline-notice is-error" role="alert">
+              <span>{deleteError}</span>
               <button
                 type="button"
                 className="notice-dismiss"
-                onClick={() => setNotice(null)}
-                aria-label="Dismiss message"
+                onClick={() => setDeleteError('')}
+                aria-label="Dismiss error message"
               >
                 &times;
               </button>
@@ -282,14 +342,38 @@ function HotelListPage() {
             <Pagination
               currentPage={currentPage}
               totalPages={totalPages}
-              onPageChange={(page) => {
-                setCurrentPage(page);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
+              onPageChange={handlePageChange}
             />
           )}
         </section>
       </main>
+
+      <ConfirmModal
+        isOpen={Boolean(hotelToDelete)}
+        title="Delete Hotel?"
+        message={
+          hotelToDelete
+            ? `Are you sure you want to delete "${hotelToDelete.title}"? This will also remove its uploaded image.`
+            : ''
+        }
+        confirmLabel="Yes, Delete"
+        cancelLabel="Cancel"
+        isBusy={Boolean(hotelToDelete && String(deletingId) === String(hotelToDelete.id))}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setHotelToDelete(null)}
+      />
+
+      <SuccessPopup
+        isOpen={Boolean(deletedHotelTitle)}
+        title="Hotel Deleted"
+        message={
+          deletedHotelTitle
+            ? `"${deletedHotelTitle}" has been deleted successfully.`
+            : ''
+        }
+        buttonLabel="OK"
+        onClose={() => setDeletedHotelTitle('')}
+      />
     </Layout>
   );
 }

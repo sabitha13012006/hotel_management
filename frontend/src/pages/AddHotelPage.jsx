@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { useDispatch, useSelector } from 'react-redux';
 import Layout from '../components/Layout.jsx';
 import HotelForm from '../components/HotelForm.jsx';
@@ -34,6 +35,14 @@ function AddHotelPage() {
 
   return (
     <Layout showSearch={false}>
+      <Helmet>
+        <title>Add Hotel | HotelStay</title>
+        <meta
+          name="description"
+          content="Add a new hotel listing with image upload, description, coordinates, and nightly price."
+        />
+      </Helmet>
+
       <section className="page-banner">
         <div className="container">
           <h1 className="page-banner-title">Add Hotel</h1>

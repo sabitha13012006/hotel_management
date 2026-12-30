@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { useDispatch, useSelector } from 'react-redux';
 import Layout from '../components/Layout.jsx';
 import HotelForm from '../components/HotelForm.jsx';
@@ -48,6 +49,18 @@ function EditHotelPage() {
 
   return (
     <Layout showSearch={false}>
+      <Helmet>
+        <title>{hotel ? `Edit ${hotel.title} | HotelStay` : 'Edit Hotel | HotelStay'}</title>
+        <meta
+          name="description"
+          content={
+            hotel
+              ? `Update details, price, coordinates, or photo for ${hotel.title}.`
+              : 'Edit an existing hotel listing.'
+          }
+        />
+      </Helmet>
+
       <section className="page-banner">
         <div className="container">
           <h1 className="page-banner-title">Edit Hotel</h1>

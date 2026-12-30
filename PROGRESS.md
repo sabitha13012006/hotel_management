@@ -14,8 +14,8 @@ This file tracks completed and verified modules.
 | 6 | REST APIs | Completed (tests passed & confirmed) | Committed |
 | 7 | Image upload | Completed (tests passed & confirmed) | Committed |
 | 8 | Integration | Completed (tests passed & confirmed) | Committed |
-| 9 | Remaining features | In progress | — |
-| 10 | Final delivery | Not started | — |
+| 9 | Remaining features | Completed (tests passed & confirmed) | Committed |
+| 10 | Final delivery | In progress | — |
 
 ## Module Notes
 
@@ -67,3 +67,10 @@ This file tracks completed and verified modules.
 - Added `frontend/src/api/hotelApi.js` and rewrote `hotelSlice.js` with Redux async thunks (`fetchHotels`, `fetchHotelById`, `createHotel`, `editHotel`, `removeHotel`).
 - Added loading spinner, error card with retry button, and `"No hotels found"` empty state.
 - Verified Add, Edit, and Delete persist across hard refreshes, and stopping the backend shows an error state (not success or sample data).
+
+### Module 9: Remaining features
+- Installed `leaflet`, `react-leaflet` (`^4.2.1`), and `react-helmet-async` (`^2.0.5`).
+- Built `HotelMap` (OpenStreetMap + Vite-safe marker icons), Haversine distance utility (`distance.js`), and `"Show my location"` button with graceful denied-permission handling.
+- Added accessible `ConfirmModal` and visible centered `SuccessPopup` shown only after API deletion succeeds.
+- Synced search, price filter, and pagination with URL query params (`useSearchParams`), added React Helmet dynamic `<title>` and `<meta name="description">` on every page (with `data-rh="true"` on fallback), and audited `alt` text on all images.
+- Verified end-to-end with 6 test hotels and manual browser tests.
