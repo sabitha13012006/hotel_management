@@ -1,16 +1,21 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import Layout from '../components/Layout.jsx';
 import HotelCard from '../components/HotelCard.jsx';
 import Pagination from '../components/Pagination.jsx';
-import { deleteHotel, selectAllHotels } from '../store/hotelSlice.js';
+import {
+  fetchHotels,
+  removeHotel,
+  selectHotelsState,
+} from '../store/hotelSlice.js';
 
 const ITEMS_PER_PAGE = 5;
+const SLIDER_MAX = 500;
 
 function HotelListPage() {
   const dispatch = useDispatch();
-  const hotels = useSelector(selectAllHotels);
+  const { items: hotels, total, loading, error, deletingId } = useSelector(selectHotelsState);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [minPriceInput, setMinPriceInput] = useState('');
@@ -19,37 +24,38 @@ function HotelListPage() {
   const [appliedMaxPrice, setAppliedMaxPrice] = useState('');
   const [priceOpen, setPriceOpen] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useState(null); // { type: 'success' | 'error', text: string }
 
-  const SLIDER_MAX = 500;
   const sliderValue =
     maxPriceInput === '' || Number.isNaN(Number(maxPriceInput))
       ? SLIDER_MAX
       : Math.min(SLIDER_MAX, Math.max(0, Number(maxPriceInput)));
 
-  // Filter hotels from Redux store in memory (API filtering comes in Module 8)
-  const filteredHotels = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-    const min = appliedMinPrice === '' ? null : Number(appliedMinPrice);
-    const max = appliedMaxPrice === '' ? null : Number(appliedMaxPrice);
+  const loadHotels = useCallback(
+    (page = currentPage) => {
+      dispatch(
+        fetchHotels({
+          title: searchQuery,
+          minPrice: appliedMinPrice,
+          maxPrice: appliedMaxPrice,
+          offset: (page - 1) * ITEMS_PER_PAGE,
+          limit: ITEMS_PER_PAGE,
+        })
+      );
+    },
+    [dispatch, searchQuery, appliedMinPrice, appliedMaxPrice, currentPage]
+  );
 
-    return hotels.filter((hotel) => {
-      const matchesTitle = query === '' || hotel.title.toLowerCase().includes(query);
-      const matchesMin = min === null || Number.isNaN(min) || hotel.price >= min;
-      const matchesMax = max === null || Number.isNaN(max) || hotel.price <= max;
-      return matchesTitle && matchesMin && matchesMax;
-    });
-  }, [hotels, searchQuery, appliedMinPrice, appliedMaxPrice]);
+  useEffect(() => {
+    loadHotels(currentPage);
+  }, [loadHotels, currentPage]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredHotels.length / ITEMS_PER_PAGE));
-  const safePage = Math.min(currentPage, totalPages);
-  const startIndex = (safePage - 1) * ITEMS_PER_PAGE;
-  const visibleHotels = filteredHotels.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+  const totalPages = Math.max(1, Math.ceil(total / ITEMS_PER_PAGE));
 
   const handleSearchSubmit = (query) => {
     setSearchQuery(query);
     setCurrentPage(1);
-    setNotice('');
+    setNotice(null);
   };
 
   const handleApplyPrice = (e) => {
@@ -57,7 +63,7 @@ function HotelListPage() {
     setAppliedMinPrice(minPriceInput.trim());
     setAppliedMaxPrice(maxPriceInput.trim());
     setCurrentPage(1);
-    setNotice('');
+    setNotice(null);
   };
 
   const handleClearFilters = () => {
@@ -67,12 +73,30 @@ function HotelListPage() {
     setAppliedMinPrice('');
     setAppliedMaxPrice('');
     setCurrentPage(1);
-    setNotice('');
+    setNotice(null);
   };
 
-  const handleDeleteClick = (hotel) => {
-    dispatch(deleteHotel(hotel.id));
-    setNotice(`Deleted "${hotel.title}" from the list. (Reloading resets sample data until Module 8.)`);
+  const handleDeleteClick = async (hotel) => {
+    setNotice(null);
+    try {
+      await dispatch(removeHotel(hotel.id)).unwrap();
+      setNotice({
+        type: 'success',
+        text: `Deleted "${hotel.title}" successfully.`,
+      });
+
+      // If we deleted the only hotel on a page > 1, step back one page
+      if (hotels.length === 1 && currentPage > 1) {
+        setCurrentPage((prev) => prev - 1);
+      } else {
+        loadHotels(currentPage);
+      }
+    } catch (errMessage) {
+      setNotice({
+        type: 'error',
+        text: typeof errMessage === 'string' ? errMessage : 'Failed to delete hotel.',
+      });
+    }
   };
 
   const hasActiveFilters =
@@ -185,17 +209,20 @@ function HotelListPage() {
         <section className="list-content" aria-label="Hotel listings">
           <div className="list-toolbar">
             <p className="list-count">
-              {filteredHotels.length} {filteredHotels.length === 1 ? 'hotel' : 'hotels'} found
+              {loading ? 'Loading hotels...' : `${total} ${total === 1 ? 'hotel' : 'hotels'} found`}
             </p>
           </div>
 
           {notice && (
-            <div className="inline-notice" role="status">
-              <span>{notice}</span>
+            <div
+              className={`inline-notice ${notice.type === 'error' ? 'is-error' : 'is-success'}`}
+              role={notice.type === 'error' ? 'alert' : 'status'}
+            >
+              <span>{notice.text}</span>
               <button
                 type="button"
                 className="notice-dismiss"
-                onClick={() => setNotice('')}
+                onClick={() => setNotice(null)}
                 aria-label="Dismiss message"
               >
                 &times;
@@ -203,32 +230,64 @@ function HotelListPage() {
             </div>
           )}
 
-          {visibleHotels.length === 0 ? (
+          {loading ? (
+            <div className="status-card" role="status" aria-live="polite">
+              <div className="spinner" aria-hidden="true" />
+              <p>Loading hotels...</p>
+            </div>
+          ) : error ? (
+            <div className="status-card is-error" role="alert">
+              <h2>Could not load hotels</h2>
+              <p>{error}</p>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => loadHotels(currentPage)}
+              >
+                Try Again
+              </button>
+            </div>
+          ) : hotels.length === 0 ? (
             <div className="empty-state">
               <h2>No hotels found</h2>
-              <p>Try clearing or adjusting your title search or price range.</p>
-              {hasActiveFilters && (
+              <p>
+                {hasActiveFilters
+                  ? 'Try clearing or adjusting your title search or price range.'
+                  : 'No hotels have been added yet. Click below to create the first one.'}
+              </p>
+              {hasActiveFilters ? (
                 <button type="button" className="btn btn-primary" onClick={handleClearFilters}>
                   Reset filters
                 </button>
+              ) : (
+                <Link to="/add" className="btn btn-primary">
+                  + Add Hotel
+                </Link>
               )}
             </div>
           ) : (
             <div className="hotel-list">
-              {visibleHotels.map((hotel) => (
-                <HotelCard key={hotel.id} hotel={hotel} onDelete={handleDeleteClick} />
+              {hotels.map((hotel) => (
+                <HotelCard
+                  key={hotel.id}
+                  hotel={hotel}
+                  onDelete={handleDeleteClick}
+                  isDeleting={String(deletingId) === String(hotel.id)}
+                />
               ))}
             </div>
           )}
 
-          <Pagination
-            currentPage={safePage}
-            totalPages={totalPages}
-            onPageChange={(page) => {
-              setCurrentPage(page);
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-          />
+          {!loading && !error && (
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={(page) => {
+                setCurrentPage(page);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
+          )}
         </section>
       </main>
     </Layout>

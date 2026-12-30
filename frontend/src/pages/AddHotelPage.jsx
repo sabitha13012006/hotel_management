@@ -1,37 +1,34 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import Layout from '../components/Layout.jsx';
 import HotelForm from '../components/HotelForm.jsx';
-import { addHotel } from '../store/hotelSlice.js';
-import { fileToDataUrl } from '../utils/fileToDataUrl.js';
+import { createHotel, selectHotelsState } from '../store/hotelSlice.js';
 
 function AddHotelPage() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const [error, setError] = useState('');
+  const { saving } = useSelector(selectHotelsState);
+  const [serverError, setServerError] = useState('');
 
-  const handleAddSubmit = async (formData) => {
+  const handleAddSubmit = async (formDataValues) => {
+    setServerError('');
+
+    const payload = new FormData();
+    payload.append('title', formDataValues.title);
+    payload.append('description', formDataValues.description);
+    payload.append('latitude', String(formDataValues.latitude));
+    payload.append('longitude', String(formDataValues.longitude));
+    payload.append('price', String(formDataValues.price));
+    if (formDataValues.imageFile) {
+      payload.append('image', formDataValues.imageFile);
+    }
+
     try {
-      setError('');
-      const image = formData.imageFile
-        ? await fileToDataUrl(formData.imageFile)
-        : '';
-
-      dispatch(
-        addHotel({
-          title: formData.title,
-          description: formData.description,
-          latitude: formData.latitude,
-          longitude: formData.longitude,
-          price: formData.price,
-          image,
-        })
-      );
-
+      await dispatch(createHotel(payload)).unwrap();
       navigate('/');
-    } catch (err) {
-      setError(err.message || 'Failed to add hotel.');
+    } catch (errMessage) {
+      setServerError(typeof errMessage === 'string' ? errMessage : 'Failed to create hotel.');
     }
   };
 
@@ -49,7 +46,12 @@ function AddHotelPage() {
       </section>
 
       <main className="container page-content">
-        <HotelForm mode="add" onSubmit={handleAddSubmit} serverError={error} />
+        <HotelForm
+          mode="add"
+          onSubmit={handleAddSubmit}
+          isSubmitting={saving}
+          serverError={serverError}
+        />
       </main>
     </Layout>
   );

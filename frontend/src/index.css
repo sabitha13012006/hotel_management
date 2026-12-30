@@ -435,6 +435,65 @@ textarea {
   font-size: 0.88rem;
 }
 
+.inline-notice.is-success {
+  background-color: #ecfdf3;
+  border-color: #86efac;
+  color: #166534;
+}
+
+.inline-notice.is-error {
+  background-color: var(--danger-bg);
+  border-color: #f5b5be;
+  color: #9f1239;
+}
+
+.status-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.status-card.is-error {
+  border-color: #f5b5be;
+  background-color: var(--danger-bg);
+}
+
+.status-card h2 {
+  font-size: 1.25rem;
+  color: var(--text-main);
+}
+
+.status-card.is-error h2,
+.status-card.is-error p {
+  color: #9f1239;
+}
+
+.status-card p {
+  color: var(--text-muted);
+  max-width: 480px;
+}
+
+.spinner {
+  width: 34px;
+  height: 34px;
+  border: 3px solid #dbe4f3;
+  border-top-color: var(--blue-primary);
+  border-radius: 50%;
+  animation: spin 0.75s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .notice-dismiss {
   background: none;
   border: none;

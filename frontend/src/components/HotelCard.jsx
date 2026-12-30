@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { getImageUrl } from '../api/hotelApi.js';
 
 // Truncate long descriptions cleanly for the list card snippet
 function getShortDescription(text, maxLength = 145) {
@@ -16,13 +17,13 @@ function formatPrice(price) {
   })}`;
 }
 
-function HotelCard({ hotel, onDelete }) {
+function HotelCard({ hotel, onDelete, isDeleting = false }) {
   const shortDescription = getShortDescription(hotel.description);
 
   return (
     <article className="hotel-card">
       <img
-        src={hotel.image}
+        src={getImageUrl(hotel.image)}
         alt={`Photo of ${hotel.title}`}
         className="hotel-card-image"
         loading="lazy"
@@ -55,6 +56,7 @@ function HotelCard({ hotel, onDelete }) {
             type="button"
             className="btn btn-delete"
             aria-label={`Delete ${hotel.title}`}
+            disabled={isDeleting}
             onClick={() => onDelete && onDelete(hotel)}
           >
             <svg
@@ -74,7 +76,7 @@ function HotelCard({ hotel, onDelete }) {
               <path d="M14 11v6" />
               <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
             </svg>
-            <span>Delete</span>
+            <span>{isDeleting ? 'Deleting...' : 'Delete'}</span>
           </button>
         </footer>
       </div>

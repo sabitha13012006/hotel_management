@@ -1,11 +1,25 @@
+import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import Layout from '../components/Layout.jsx';
-import { selectHotelById } from '../store/hotelSlice.js';
+import { getImageUrl } from '../api/hotelApi.js';
+import {
+  clearSelectedHotel,
+  fetchHotelById,
+  selectHotelsState,
+} from '../store/hotelSlice.js';
 
 function HotelDetailPage() {
   const { id } = useParams();
-  const hotel = useSelector((state) => selectHotelById(state, id));
+  const dispatch = useDispatch();
+  const { selectedHotel: hotel, detailLoading, detailError } = useSelector(selectHotelsState);
+
+  useEffect(() => {
+    dispatch(fetchHotelById(id));
+    return () => {
+      dispatch(clearSelectedHotel());
+    };
+  }, [dispatch, id]);
 
   return (
     <Layout showSearch={false}>
@@ -21,17 +35,33 @@ function HotelDetailPage() {
       </section>
 
       <main className="container page-content">
-        {hotel ? (
+        {detailLoading ? (
+          <div className="status-card" role="status" aria-live="polite">
+            <div className="spinner" aria-hidden="true" />
+            <p>Loading hotel details...</p>
+          </div>
+        ) : detailError || !hotel ? (
+          <div className="status-card is-error" role="alert">
+            <h2>Could not load hotel</h2>
+            <p>{detailError || `No hotel matches ID #${id}.`}</p>
+            <Link to="/" className="btn btn-outline-primary">
+              &larr; Back to Hotels
+            </Link>
+          </div>
+        ) : (
           <article className="detail-preview-card">
             <img
-              src={hotel.image}
+              src={getImageUrl(hotel.image)}
               alt={`Photo of ${hotel.title}`}
               className="detail-preview-image"
             />
             <div className="detail-preview-body">
               <h2>{hotel.title}</h2>
               <p className="detail-preview-price">
-                ${hotel.price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                ${Number(hotel.price).toLocaleString('en-US', {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}
                 <span> / night</span>
               </p>
               <p className="detail-preview-description">{hotel.description}</p>
@@ -51,14 +81,6 @@ function HotelDetailPage() {
               </div>
             </div>
           </article>
-        ) : (
-          <div className="placeholder-card">
-            <h2>Hotel not found</h2>
-            <p>No sample hotel matches ID #{id}.</p>
-            <Link to="/" className="btn btn-outline-primary">
-              &larr; Back to Hotels
-            </Link>
-          </div>
         )}
       </main>
     </Layout>

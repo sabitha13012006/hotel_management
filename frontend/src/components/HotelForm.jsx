@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { getImageUrl } from '../api/hotelApi.js';
 import {
   MAX_TITLE_LENGTH,
   validateHotelForm,
@@ -70,7 +71,7 @@ function HotelForm({
     };
   }, [imageFile]);
 
-  const previewSrc = objectPreviewUrl || existingImage;
+  const previewSrc = objectPreviewUrl || getImageUrl(existingImage);
   const previewAlt = values.title.trim()
     ? `Preview of ${values.title.trim()}`
     : 'Selected hotel image preview';

@@ -13,8 +13,8 @@ This file tracks completed and verified modules.
 | 5 | PostgreSQL | Completed (tests passed & confirmed) | Committed |
 | 6 | REST APIs | Completed (tests passed & confirmed) | Committed |
 | 7 | Image upload | Completed (tests passed & confirmed) | Committed |
-| 8 | Integration | In progress | — |
-| 9 | Remaining features | Not started | — |
+| 8 | Integration | Completed (tests passed & confirmed) | Committed |
+| 9 | Remaining features | In progress | — |
 | 10 | Final delivery | Not started | — |
 
 ## Module Notes
@@ -61,3 +61,9 @@ This file tracks completed and verified modules.
 - Served `backend/uploads/` statically at `/uploads` in `backend/server.js`.
 - Updated routes and controller to save uploaded images, clean up orphan files on any failure (`400`/`404`/`500`), delete old files on replacement, and delete image files on `DELETE`.
 - Verified all 9 automated upload/cleanup scenarios and manual Postman `form-data` tests.
+
+### Module 8: Integration
+- Installed `axios` and removed all temporary sample data (`sampleHotels.js`, `public/sample-hotels/`, `fileToDataUrl.js`).
+- Added `frontend/src/api/hotelApi.js` and rewrote `hotelSlice.js` with Redux async thunks (`fetchHotels`, `fetchHotelById`, `createHotel`, `editHotel`, `removeHotel`).
+- Added loading spinner, error card with retry button, and `"No hotels found"` empty state.
+- Verified Add, Edit, and Delete persist across hard refreshes, and stopping the backend shows an error state (not success or sample data).
