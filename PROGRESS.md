@@ -10,8 +10,8 @@ This file tracks completed and verified modules.
 | 2 | List page UI | Completed (tests passed & confirmed) | Committed |
 | 3 | Add/Edit form | Completed (tests passed & confirmed) | Committed |
 | 4 | Redux Toolkit | Completed (tests passed & confirmed) | Committed |
-| 5 | PostgreSQL | In progress | — |
-| 6 | REST APIs | Not started | — |
+| 5 | PostgreSQL | Completed (tests passed & confirmed) | Committed |
+| 6 | REST APIs | In progress | — |
 | 7 | Image upload | Not started | — |
 | 8 | Integration | Not started | — |
 | 9 | Remaining features | Not started | — |
@@ -44,3 +44,9 @@ This file tracks completed and verified modules.
 - Created `frontend/src/store/store.js` and `frontend/src/store/hotelSlice.js` (`addHotel`, `updateHotel`, `deleteHotel`, selectors).
 - Wrapped `<App />` with `<Provider store={store}>` and updated all pages to use `useSelector` and `useDispatch`.
 - Verified Add, Edit, and Delete update the list immediately without a page reload in headless Chrome CDP test (plus `npm run build`).
+
+### Module 5: PostgreSQL
+- Installed `pg` (native PostgreSQL client, no ORM).
+- Created `backend/sql/schema.sql`, `backend/config/db.js`, and `backend/sql/setup.js`.
+- Verified connection to existing `hotel_management` database (PostgreSQL 18), all 8 columns (`NOT NULL`), and empty table (`0` rows).
+- Confirmed `backend/.env` is ignored by Git and never committed.
