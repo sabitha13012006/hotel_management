@@ -15,7 +15,7 @@ This file tracks completed and verified modules.
 | 7 | Image upload | Completed (tests passed & confirmed) | Committed |
 | 8 | Integration | Completed (tests passed & confirmed) | Committed |
 | 9 | Remaining features | Completed (tests passed & confirmed) | Committed |
-| 10 | Final delivery | In progress | — |
+| 10 | Final delivery | Completed (tests passed & confirmed) | Committed |
 
 ## Module Notes
 
@@ -74,3 +74,10 @@ This file tracks completed and verified modules.
 - Added accessible `ConfirmModal` and visible centered `SuccessPopup` shown only after API deletion succeeds.
 - Synced search, price filter, and pagination with URL query params (`useSearchParams`), added React Helmet dynamic `<title>` and `<meta name="description">` on every page (with `data-rh="true"` on fallback), and audited `alt` text on all images.
 - Verified end-to-end with 6 test hotels and manual browser tests.
+
+### Module 10: Final delivery
+- Audited every line of the task PDF (pages 1–3) against the finished application.
+- Verified dynamic `<title>` and single `<meta name="description">` (`metaCount: 1`) on every route in Chrome.
+- Added `README.md` with setup steps, API reference, security notes, and 5 real app screenshots in `screenshots/` (including updated Salem map marker on `detail-map.png`).
+- Added `.postman/` and `postman/` to `.gitignore`.
+- Deleted remaining test hotel and uploaded image via the API so the database and `backend/uploads/` start clean (`0` rows, only `.gitkeep`).
