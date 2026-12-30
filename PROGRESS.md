@@ -7,8 +7,8 @@ This file tracks completed and verified modules.
 | Module | Title | Status | Commit |
 | --- | --- | --- | --- |
 | 1 | Project setup | Completed (tests passed & confirmed) | Committed |
-| 2 | List page UI | In progress | — |
-| 3 | Add/Edit form | Not started | — |
+| 2 | List page UI | Completed (tests passed & confirmed) | Committed |
+| 3 | Add/Edit form | In progress | — |
 | 4 | Redux Toolkit | Not started | — |
 | 5 | PostgreSQL | Not started | — |
 | 6 | REST APIs | Not started | — |
@@ -26,3 +26,9 @@ This file tracks completed and verified modules.
 - Added `backend/.env.example` and `frontend/.env.example`.
 - Note: On this Windows machine, Avast Web/Mail Shield scans HTTPS; `npm install` uses `NODE_EXTRA_CA_CERTS=C:\Users\User\.certs\avast-root.pem` (public root CA only, strict SSL enabled).
 - All automated and manual checks passed.
+
+### Module 2: List page UI
+- Added `react-router-dom` with routes for `/`, `/add`, `/edit/:id`, `/hotels/:id`, and `*`.
+- Built MDB-style responsive UI matching page 3 of the PDF (`Layout`, `HotelCard`, `Pagination`, `HotelListPage`, plus placeholder pages for Add, Edit, Detail, and 404).
+- Added collapsible Price accordion with synced range slider, horizontal cards with stretched-link navigation and independent `EDIT`/`Delete` buttons, flat numbered pagination, and multi-column blue footer.
+- Verified production build, all 4 routes, desktop (`1280px`), exact `375px` mobile (no horizontal overflow), and `alt` text on all images.

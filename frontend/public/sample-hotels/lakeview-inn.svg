@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Lakeview Inn overlooking calm twilight lake">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#f9a8d4"/>
+    </linearGradient>
+    <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="270" fill="url(#sky)"/>
+  <circle cx="480" cy="120" r="36" fill="#fde68a"/>
+  <path d="M0 245 Q180 185 360 235 T640 220 L640 280 L0 280 Z" fill="#312e81"/>
+  <rect x="0" y="270" width="640" height="150" fill="url(#lake)"/>
+  <rect x="160" y="160" width="260" height="110" rx="6" fill="#f8fafc"/>
+  <polygon points="145,165 290,105 435,165" fill="#4338ca"/>
+  <g fill="#fbbf24">
+    <rect x="188" y="182" width="38" height="28" rx="3"/><rect x="242" y="182" width="38" height="28" rx="3"/>
+    <rect x="296" y="182" width="38" height="28" rx="3"/><rect x="350" y="182" width="38" height="28" rx="3"/>
+  </g>
+  <rect x="268" y="222" width="46" height="48" fill="#3730a3"/>
+  <ellipse cx="480" cy="315" rx="65" ry="8" fill="#fde68a" opacity="0.45"/>
+</svg>

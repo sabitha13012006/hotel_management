@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Hilltop Haven Lodge overlooking misty green valley">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#ccfbf1"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="420" fill="url(#sky)"/>
+  <path d="M0 290 Q160 190 340 265 T640 230 L640 420 L0 420 Z" fill="#0f766e"/>
+  <path d="M0 325 Q220 260 440 315 T640 295 L640 420 L0 420 Z" fill="#115e59"/>
+  <rect x="195" y="175" width="250" height="115" rx="6" fill="#ecfdf5" stroke="#047857" stroke-width="3"/>
+  <polygon points="175,180 320,115 465,180" fill="#065f46"/>
+  <g fill="#34d399">
+    <rect x="220" y="198" width="42" height="30" rx="3"/><rect x="278" y="198" width="42" height="30" rx="3"/>
+    <rect x="336" y="198" width="42" height="30" rx="3"/><rect x="394" y="198" width="32" height="30" rx="3"/>
+  </g>
+  <rect x="296" y="242" width="48" height="48" fill="#064e3b"/>
+</svg>

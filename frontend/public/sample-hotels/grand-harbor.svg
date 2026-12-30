@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Grand Harbor Hotel exterior by the water">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#dbeafe"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1d4ed8"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="290" fill="url(#sky)"/>
+  <circle cx="520" cy="82" r="38" fill="#fef08a"/>
+  <rect x="0" y="290" width="640" height="130" fill="url(#sea)"/>
+  <rect x="130" y="100" width="380" height="190" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/>
+  <rect x="180" y="70" width="280" height="34" rx="4" fill="#1e3a8a"/>
+  <g fill="#60a5fa">
+    <rect x="158" y="124" width="44" height="32" rx="3"/><rect x="218" y="124" width="44" height="32" rx="3"/>
+    <rect x="278" y="124" width="44" height="32" rx="3"/><rect x="338" y="124" width="44" height="32" rx="3"/>
+    <rect x="398" y="124" width="44" height="32" rx="3"/><rect x="458" y="124" width="32" height="32" rx="3"/>
+    <rect x="158" y="172" width="44" height="32" rx="3"/><rect x="218" y="172" width="44" height="32" rx="3"/>
+    <rect x="278" y="172" width="44" height="32" rx="3"/><rect x="338" y="172" width="44" height="32" rx="3"/>
+    <rect x="398" y="172" width="44" height="32" rx="3"/><rect x="458" y="172" width="32" height="32" rx="3"/>
+  </g>
+  <rect x="278" y="226" width="84" height="64" rx="4" fill="#1e40af"/>
+  <rect x="260" y="220" width="120" height="12" rx="3" fill="#0f172a"/>
+  <path d="M90 330 Q200 315 310 330 T530 330" stroke="#93c5fd" stroke-width="3" fill="none" opacity="0.6"/>
+  <path d="M40 365 Q180 350 320 365 T600 365" stroke="#bfdbfe" stroke-width="2" fill="none" opacity="0.45"/>
+</svg>

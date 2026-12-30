@@ -1,11 +1,21 @@
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import HotelListPage from './pages/HotelListPage.jsx';
+import AddHotelPage from './pages/AddHotelPage.jsx';
+import EditHotelPage from './pages/EditHotelPage.jsx';
+import HotelDetailPage from './pages/HotelDetailPage.jsx';
+import NotFoundPage from './pages/NotFoundPage.jsx';
+
 function App() {
   return (
-    <main className="setup-page">
-      <div className="setup-card">
-        <h1>Hotel Management</h1>
-        <p>Module 1 project setup is running. The list page UI will be built in Module 2.</p>
-      </div>
-    </main>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<HotelListPage />} />
+        <Route path="/add" element={<AddHotelPage />} />
+        <Route path="/edit/:id" element={<EditHotelPage />} />
+        <Route path="/hotels/:id" element={<HotelDetailPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
 
