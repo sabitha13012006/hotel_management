@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Environment variables (keep .env.example files)
+.env
+.env.*
+!.env.example
+
+# Uploaded images (keep the folder via .gitkeep)
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Production build output
+frontend/dist/
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db

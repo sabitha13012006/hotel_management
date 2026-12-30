@@ -1,0 +1,28 @@
+# Project Progress — Hotel List Page (CRUD with Responsive UI)
+
+This file tracks completed and verified modules.
+
+## Status Summary
+
+| Module | Title | Status | Commit |
+| --- | --- | --- | --- |
+| 1 | Project setup | Completed (tests passed & confirmed) | Committed |
+| 2 | List page UI | In progress | — |
+| 3 | Add/Edit form | Not started | — |
+| 4 | Redux Toolkit | Not started | — |
+| 5 | PostgreSQL | Not started | — |
+| 6 | REST APIs | Not started | — |
+| 7 | Image upload | Not started | — |
+| 8 | Integration | Not started | — |
+| 9 | Remaining features | Not started | — |
+| 10 | Final delivery | Not started | — |
+
+## Module Notes
+
+### Module 1: Project setup
+- Created `frontend/` (React 18 + Vite 6) and `backend/` (Node.js + Express) with `config`, `controllers`, `middleware`, `routes`, `sql`, and `uploads` folders.
+- Added `GET /api/health` endpoint returning `200`.
+- Added `.gitignore` (ignores `node_modules/`, `.env`, `backend/uploads/*` while keeping `uploads/.gitkeep` and `.env.example`).
+- Added `backend/.env.example` and `frontend/.env.example`.
+- Note: On this Windows machine, Avast Web/Mail Shield scans HTTPS; `npm install` uses `NODE_EXTRA_CA_CERTS=C:\Users\User\.certs\avast-root.pem` (public root CA only, strict SSL enabled).
+- All automated and manual checks passed.
