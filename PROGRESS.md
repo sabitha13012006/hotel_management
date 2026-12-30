@@ -12,8 +12,8 @@ This file tracks completed and verified modules.
 | 4 | Redux Toolkit | Completed (tests passed & confirmed) | Committed |
 | 5 | PostgreSQL | Completed (tests passed & confirmed) | Committed |
 | 6 | REST APIs | Completed (tests passed & confirmed) | Committed |
-| 7 | Image upload | In progress | — |
-| 8 | Integration | Not started | — |
+| 7 | Image upload | Completed (tests passed & confirmed) | Committed |
+| 8 | Integration | In progress | — |
 | 9 | Remaining features | Not started | — |
 | 10 | Final delivery | Not started | — |
 
@@ -55,3 +55,9 @@ This file tracks completed and verified modules.
 - Built all 5 REST endpoints (`GET /api/hotels`, `GET /api/hotels/:id`, `POST /api/hotels`, `PUT /api/hotels/:id`, `DELETE /api/hotels/:id`) using native parameterized SQL (`$1`, `$2`, ...).
 - Added validation middleware (`validateHotel.js`), centralized error/404 handling (`errorHandler.js`), partial case-insensitive title search (`ILIKE`), price range filtering, `offset`/`limit` pagination, and `total` count (newest first).
 - Verified all status codes (`200`, `201`, `400`, `404`) via automated tests and Postman; cleaned up test records afterwards (`0` rows).
+
+### Module 7: Image upload
+- Installed `multer` and added `backend/middleware/upload.js` (MIME + extension validation for JPG/PNG/WEBP, 2 MB limit, safe unique filenames, safe `removeUploadedFile` helper).
+- Served `backend/uploads/` statically at `/uploads` in `backend/server.js`.
+- Updated routes and controller to save uploaded images, clean up orphan files on any failure (`400`/`404`/`500`), delete old files on replacement, and delete image files on `DELETE`.
+- Verified all 9 automated upload/cleanup scenarios and manual Postman `form-data` tests.

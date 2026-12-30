@@ -4,6 +4,7 @@ const {
   validateHotelPayload,
   validateListQuery,
 } = require('../middleware/validateHotel');
+const { removeUploadedFile } = require('../middleware/upload');
 
 function formatHotel(row) {
   return {
@@ -49,12 +50,10 @@ async function getHotels(req, res, next) {
 
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
-    // 1. Total matching count (without pagination)
     const countQuery = `SELECT COUNT(*)::int AS total FROM hotels ${whereClause}`;
     const countResult = await pool.query(countQuery, values);
     const total = countResult.rows[0].total;
 
-    // 2. Paginated rows (newest first)
     const limitParam = `$${values.length + 1}`;
     const offsetParam = `$${values.length + 2}`;
     const dataQuery = `
@@ -104,12 +103,17 @@ async function getHotelById(req, res, next) {
 
 // POST /api/hotels
 async function createHotel(req, res, next) {
+  const uploadedImagePath = req.file ? `/uploads/${req.file.filename}` : null;
+
   try {
     const { isValid, errors, data } = validateHotelPayload(req.body, {
       requireImage: true,
+      uploadedImagePath,
     });
 
     if (!isValid) {
+      // Remove uploaded image if field validation fails
+      removeUploadedFile(uploadedImagePath);
       return res.status(400).json({
         message: 'Validation failed.',
         errors,
@@ -128,15 +132,20 @@ async function createHotel(req, res, next) {
       data: formatHotel(result.rows[0]),
     });
   } catch (err) {
+    // Remove uploaded image if database insert fails
+    removeUploadedFile(uploadedImagePath);
     return next(err);
   }
 }
 
 // PUT /api/hotels/:id
 async function updateHotel(req, res, next) {
+  const uploadedImagePath = req.file ? `/uploads/${req.file.filename}` : null;
+
   try {
     const id = parsePositiveId(req.params.id);
     if (!id) {
+      removeUploadedFile(uploadedImagePath);
       return res.status(400).json({ message: 'Invalid hotel ID. Must be a positive integer.' });
     }
 
@@ -146,22 +155,27 @@ async function updateHotel(req, res, next) {
     );
 
     if (existingResult.rows.length === 0) {
+      removeUploadedFile(uploadedImagePath);
       return res.status(404).json({ message: 'Hotel not found.' });
     }
 
+    const oldImagePath = existingResult.rows[0].image;
+
     const { isValid, errors, data } = validateHotelPayload(req.body, {
       requireImage: false,
+      uploadedImagePath,
     });
 
     if (!isValid) {
+      removeUploadedFile(uploadedImagePath);
       return res.status(400).json({
         message: 'Validation failed.',
         errors,
       });
     }
 
-    // Keep the old image if no new image was provided
-    const imageToSave = data.image || existingResult.rows[0].image;
+    // Keep the old image if no new image was uploaded
+    const imageToSave = data.image || oldImagePath;
 
     const result = await pool.query(
       `UPDATE hotels
@@ -171,11 +185,17 @@ async function updateHotel(req, res, next) {
       [data.title, data.description, imageToSave, data.latitude, data.longitude, data.price, id]
     );
 
+    // Only delete the old file AFTER the database update succeeds
+    if (uploadedImagePath && oldImagePath && oldImagePath !== uploadedImagePath) {
+      removeUploadedFile(oldImagePath);
+    }
+
     return res.status(200).json({
       message: 'Hotel updated successfully.',
       data: formatHotel(result.rows[0]),
     });
   } catch (err) {
+    removeUploadedFile(uploadedImagePath);
     return next(err);
   }
 }
@@ -196,6 +216,9 @@ async function deleteHotel(req, res, next) {
     if (result.rows.length === 0) {
       return res.status(404).json({ message: 'Hotel not found.' });
     }
+
+    // Remove associated image file after deleting the database record
+    removeUploadedFile(result.rows[0].image);
 
     return res.status(200).json({
       message: 'Hotel deleted successfully.',

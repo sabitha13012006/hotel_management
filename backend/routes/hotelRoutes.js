@@ -6,13 +6,14 @@ const {
   updateHotel,
   deleteHotel,
 } = require('../controllers/hotelController');
+const { uploadHotelImage } = require('../middleware/upload');
 
 const router = express.Router();
 
 router.get('/', getHotels);
 router.get('/:id', getHotelById);
-router.post('/', createHotel);
-router.put('/:id', updateHotel);
+router.post('/', uploadHotelImage, createHotel);
+router.put('/:id', uploadHotelImage, updateHotel);
 router.delete('/:id', deleteHotel);
 
 module.exports = router;
